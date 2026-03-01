@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cost Calculator — Talwar Packers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --navy: #0f1f3d;
+            --navy-mid: #1a3260;
+            --gold: #c9a84c;
+            --gold-light: #e2c97e;
+            --cream: #f7f4ef;
+            --white: #ffffff;
+            --gray-light: #eef0f4;
+            --gray-mid: #9aa3b2;
+            --text: #1e2a40;
+            --shadow: 0 4px 32px rgba(15,31,61,0.10);
+            --radius: 14px;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* Header */
+        header {
+            background: var(--navy);
+            padding: 0 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+            border-bottom: 3px solid var(--gold);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--gold);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon svg { width: 22px; height: 22px; }
+
+        .brand-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            color: var(--white);
+            letter-spacing: 0.02em;
+        }
+
+        .brand-tag {
+            font-size: 0.72rem;
+            color: var(--gold-light);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .header-right {
+            font-size: 0.8rem;
+            color: var(--gray-mid);
+            text-align: right;
+            line-height: 1.6;
+        }
+
+        /* Hero strip */
+        .hero-strip {
+            background: linear-gradient(100deg, var(--navy-mid) 0%, var(--navy) 100%);
+            padding: 36px 48px 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-strip::after {
+            content: '';
+            position: absolute;
+            right: -60px; top: -60px;
+            width: 320px; height: 320px;
+            border-radius: 50%;
+            border: 40px solid rgba(201,168,76,0.08);
+        }
+
+        .hero-strip h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--white);
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        .hero-strip p {
+            color: var(--gold-light);
+            font-size: 0.88rem;
+            margin-top: 6px;
+            font-weight: 300;
+        }
+
+        /* Main */
+        main {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 24px 60px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(15,31,61,0.07);
+        }
+
+        .card-header {
+            background: var(--gray-light);
+            padding: 18px 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #e2e6ed;
+        }
+
+        .card-header-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--gold);
+        }
+
+        .card-header span {
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.10em;
+            text-transform: uppercase;
+            color: var(--navy);
+        }
+
+        /* Grid Layout */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        .section-label {
+            grid-column: 1 / -1;
+            padding: 20px 28px 10px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--gold);
+            border-top: 1px solid var(--gray-light);
+        }
+
+        .section-label:first-child { border-top: none; }
+
+        .field-row {
+            padding: 10px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .field-row:nth-child(odd) { background: rgba(238,240,244,0.35); }
+
+        label {
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--gray-mid);
+            letter-spacing: 0.03em;
+        }
+
+        input[type=number], select {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid #dde1ea;
+            border-radius: 7px;
+            font-size: 0.95rem;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            background: #f0f8f0;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+            -moz-appearance: textfield;
+        }
+
+        input[type=number]::-webkit-outer-spin-button,
+        input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+        input[type=number]:focus, select:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+            background: #fffdf5;
+        }
+
+        select { cursor: pointer; }
+
+        /* Result area */
+        .result-area {
+            grid-column: 1 / -1;
+            margin: 20px 28px 0;
+            background: linear-gradient(120deg, var(--navy) 0%, var(--navy-mid) 100%);
+            border-radius: 10px;
+            padding: 22px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .result-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.10em;
+            text-transform: uppercase;
+            color: var(--gold-light);
+        }
+
+        .result-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: var(--white);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .result-value .currency {
+            font-size: 1.1rem;
+            color: var(--gold);
+            margin-right: 4px;
+        }
+
+        /* Breakdown */
+        .breakdown {
+            grid-column: 1 / -1;
+            margin: 12px 28px 0;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .breakdown-item {
+            background: var(--gray-light);
+            border-radius: 8px;
+            padding: 12px 14px;
+            border-top: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        .breakdown-item.active { border-top-color: var(--gold); }
+
+        .breakdown-item .bi-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gray-mid);
+            margin-bottom: 4px;
+        }
+
+        .breakdown-item .bi-value {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--navy);
+        }
+
+        /* Button */
+        .btn-area {
+            grid-column: 1 / -1;
+            padding: 24px 28px 28px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: var(--gold);
+            color: var(--navy);
+            border: none;
+            border-radius: 9px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: 'DM Sans', sans-serif;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 4px 16px rgba(201,168,76,0.25);
+        }
+
+        button:hover {
+            background: var(--gold-light);
+            box-shadow: 0 6px 20px rgba(201,168,76,0.35);
+            transform: translateY(-1px);
+        }
+
+        button:active { transform: translateY(0); }
+
+        /* Footer card */
+        .footer-card {
+            margin-top: 28px;
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(15,31,61,0.07);
+            padding: 28px 36px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .contact-block h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.05rem;
+            color: var(--navy);
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--gold);
+            display: inline-block;
+        }
+
+        .contact-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: flex-start;
+        }
+
+        .contact-row .ci-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gray-mid);
+            min-width: 70px;
+            padding-top: 2px;
+        }
+
+        .contact-row .ci-value {
+            font-size: 0.88rem;
+            color: var(--text);
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .contact-row .ci-value a {
+            color: var(--navy-mid);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .contact-row .ci-value a:hover { color: var(--gold); }
+
+        .disclaimer {
+            grid-column: 1 / -1;
+            font-size: 0.72rem;
+            color: var(--gray-mid);
+            border-top: 1px solid var(--gray-light);
+            padding-top: 16px;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 700px) {
+            header { padding: 0 20px; }
+            .hero-strip { padding: 28px 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .breakdown { grid-template-columns: 1fr 1fr; }
+            .footer-card { grid-template-columns: 1fr; }
+            .result-area { flex-direction: column; align-items: flex-start; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-brand">
+        <div class="logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0f1f3d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2"/>
+                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                <line x1="12" y1="12" x2="12" y2="16"/>
+                <line x1="10" y1="14" x2="14" y2="14"/>
+            </svg>
+        </div>
+        <div>
+            <div class="brand-name">Talwar Packers</div>
+            <div class="brand-tag">New Delhi</div>
+        </div>
+    </div>
+    <div class="header-right">
+        Proprietor: Mr. Rishi Talwar<br>
+        9810189535 &nbsp;·&nbsp; 9212609535
+    </div>
+</header>
+
+<div class="hero-strip">
+    <h1>Shipper / Carton Cost Calculator</h1>
+    <p>Simplified cost estimation tool — enter specifications below to calculate pricing</p>
+</div>
+
+<main>
+    <div class="card">
+        <div class="card-header">
+            <div class="card-header-dot"></div>
+            <span>Input Parameters</span>
+        </div>
+
+        <div class="form-grid">
+
+            <!-- Box Specifications -->
+            <div class="section-label">Box Specifications</div>
+
+            <div class="field-row">
+                <label>Ply</label>
+                <input id="ply" type="number" step="any" placeholder="e.g. 3">
+            </div>
+            <div class="field-row">
+                <label>Length (inches)</label>
+                <input id="length" type="number" step="any" placeholder="e.g. 12">
+            </div>
+            <div class="field-row">
+                <label>Width (inches)</label>
+                <input id="width" type="number" step="any" placeholder="e.g. 8">
+            </div>
+            <div class="field-row">
+                <label>Height (inches)</label>
+                <input id="height" type="number" step="any" placeholder="e.g. 6">
+            </div>
+
+            <!-- GSM Values -->
+            <div class="section-label">GSM Values per Ply</div>
+
+            <div class="field-row">
+                <label>GSM — Ply 1</label>
+                <input id="gsm1" type="number" step="any" placeholder="e.g. 150">
+            </div>
+            <div class="field-row">
+                <label>GSM — Ply 2</label>
+                <input id="gsm2" type="number" step="any" placeholder="e.g. 120">
+            </div>
+            <div class="field-row">
+                <label>GSM — Ply 3</label>
+                <input id="gsm3" type="number" step="any" placeholder="e.g. 150">
+            </div>
+            <div class="field-row">
+                <label>GSM — Ply 4</label>
+                <input id="gsm4" type="number" step="any" placeholder="e.g. 0">
+            </div>
+            <div class="field-row">
+                <label>GSM — Ply 5</label>
+                <input id="gsm5" type="number" step="any" placeholder="e.g. 0">
+            </div>
+
+            <!-- Costing -->
+            <div class="section-label">Costing Parameters</div>
+
+            <div class="field-row">
+                <label>Paper Price (₹ per kg)</label>
+                <input id="paperCost" type="number" step="any" placeholder="e.g. 45">
+            </div>
+            <div class="field-row">
+                <label>Printing (No. of Colours)</label>
+                <select id="printing">
+                    <option value="0">0 — No Printing</option>
+                    <option value="1">1 Colour</option>
+                    <option value="2">2 Colours</option>
+                    <option value="3">3 Colours</option>
+                    <option value="4">4 Colours</option>
+                    <option value="5">5 Colours</option>
+                </select>
+            </div>
+
+            <!-- Result -->
+            <div class="result-area">
+                <div>
+                    <div class="result-label">Final Cost per Unit</div>
+                    <div style="font-size:0.75rem;color:#6b7a99;margin-top:3px;">Click Calculate to compute</div>
+                </div>
+                <div class="result-value"><span class="currency">₹</span><span id="finalCost">—</span></div>
+            </div>
+
+            <!-- Breakdown -->
+            <div class="breakdown">
+                <div class="breakdown-item" id="bd-paper">
+                    <div class="bi-label">Paper Cost</div>
+                    <div class="bi-value" id="bd-paper-val">—</div>
+                </div>
+                <div class="breakdown-item" id="bd-conv">
+                    <div class="bi-label">Making (30%)</div>
+                    <div class="bi-value" id="bd-conv-val">—</div>
+                </div>
+                <div class="breakdown-item" id="bd-freight">
+                    <div class="bi-label">Freight (3%)</div>
+                    <div class="bi-value" id="bd-freight-val">—</div>
+                </div>
+                <div class="breakdown-item" id="bd-profit">
+                    <div class="bi-label">Profit (15%)</div>
+                    <div class="bi-value" id="bd-profit-val">—</div>
+                </div>
+            </div>
+
+            <!-- Button -->
+            <div class="btn-area">
+                <button onclick="calculate()">Calculate Final Cost</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Contact Footer -->
+    <div class="footer-card">
+        <div class="contact-block">
+            <h3>Company</h3>
+            <div class="contact-row">
+                <span class="ci-label">Name</span>
+                <span class="ci-value">Talwar Packers</span>
+            </div>
+            <div class="contact-row">
+                <span class="ci-label">Location</span>
+                <span class="ci-value">New Delhi, India</span>
+            </div>
+        </div>
+        <div class="contact-block">
+            <h3>Proprietor</h3>
+            <div class="contact-row">
+                <span class="ci-label">Name</span>
+                <span class="ci-value">Mr. Rishi Talwar</span>
+            </div>
+        </div>
+        <div class="contact-block">
+            <h3>Contact</h3>
+            <div class="contact-row">
+                <span class="ci-label">Mobile</span>
+                <span class="ci-value">
+                    <a href="tel:9810189535">9810189535</a><br>
+                    <a href="tel:9212609535">9212609535</a>
+                </span>
+            </div>
+        </div>
+        <div class="disclaimer">
+            This is a simplified cost estimation tool. Final pricing may vary based on market conditions, material availability, and order volume. All calculations are indicative.
+        </div>
+    </div>
+</main>
+
+<script>
+function fmt(n) { return '₹' + n.toFixed(2); }
+
+function calculate() {
+    const ply        = parseFloat(document.getElementById('ply').value) || 0;
+    const length     = parseFloat(document.getElementById('length').value) || 0;
+    const width      = parseFloat(document.getElementById('width').value) || 0;
+    const height     = parseFloat(document.getElementById('height').value) || 0;
+    const gsm1       = parseFloat(document.getElementById('gsm1').value) || 0;
+    const gsm2       = parseFloat(document.getElementById('gsm2').value) || 0;
+    const gsm3       = parseFloat(document.getElementById('gsm3').value) || 0;
+    const gsm4       = parseFloat(document.getElementById('gsm4').value) || 0;
+    const gsm5       = parseFloat(document.getElementById('gsm5').value) || 0;
+    const paperCost  = parseFloat(document.getElementById('paperCost').value) || 0;
+    const printing   = parseFloat(document.getElementById('printing').value) || 0;
+
+    const paperSize = (width + height + 1) * (length + width + 2) * 2 / 1550;
+    const costPly1  = (paperSize * gsm1 / 1000) * paperCost;
+    const costPly2  = (paperSize * gsm2 * 1.5 / 1000) * paperCost;
+    const costPly3  = (paperSize * gsm3 / 1000) * paperCost;
+    const costPly4  = (paperSize * gsm4 / 1000) * paperCost * 1.5;
+    const costPly5  = (paperSize * gsm5 / 1000) * paperCost;
+
+    const paperTotal = costPly1 + costPly2 + costPly3 + costPly4 + costPly5;
+    const conversion = paperTotal * 0.30;
+    const wastage    = (paperTotal + conversion) * 0.03;
+    const grTotal    = paperTotal + conversion + wastage + printing;
+    const freight    = grTotal * 0.03;
+    const profit     = (grTotal + freight) * 0.15;
+    const finalCost  = grTotal + freight + profit;
+
+    // Main result
+    document.getElementById('finalCost').textContent = finalCost.toFixed(2);
+
+    // Breakdown
+    document.getElementById('bd-paper-val').textContent   = fmt(paperTotal);
+    document.getElementById('bd-conv-val').textContent    = fmt(conversion);
+    document.getElementById('bd-freight-val').textContent = fmt(freight);
+    document.getElementById('bd-profit-val').textContent  = fmt(profit);
+
+    // Activate breakdown items
+    ['bd-paper','bd-conv','bd-freight','bd-profit'].forEach(id => {
+        document.getElementById(id).classList.add('active');
+    });
+}
+</script>
+</body>
+</html>
